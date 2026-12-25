@@ -19,6 +19,7 @@
       --bg: #eef6ef; --card: #fbfdfb; --text: #0f3d1e; --muted: #2f5d3c;
       --accent: #1f7a3d; --accent-text: #ffffff; --border: #b3d3bb;
       --warn-bg: #d8eedd; --warn-text: #0b3318; --map-bg: #e4ebe5;
+      --alert-bg: #fff3cd; --alert-border: #b7791f; --alert-text: #5c3d00;
     }
     /* Modo oscuro (según el dispositivo) */
     @media (prefers-color-scheme: dark) {
@@ -26,6 +27,7 @@
         --bg: #0c1510; --card: #131f17; --text: #d8f3df; --muted: #9fcfae;
         --accent: #5fd08a; --accent-text: #06200f; --border: #2c5a3b;
         --warn-bg: #1c4a2b; --warn-text: #d8f3df; --map-bg: #17221b;
+        --alert-bg: #3a2c08; --alert-border: #e0a83c; --alert-text: #ffe9b0;
       }
     }
     * { box-sizing: border-box; }
@@ -99,6 +101,11 @@
     .period-temp { font-weight: 700; white-space: nowrap; }
     .period-extra { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
     .version { font-weight: 600; }
+    #alerts { margin-top: 12px; padding: 12px; border: 2px solid var(--alert-border); border-radius: 12px; background: var(--alert-bg); color: var(--alert-text); }
+    #alerts h2 { margin: 0 0 6px; color: inherit; }
+    #alerts ul { margin: 0; padding-left: 1.2em; list-style: disc; }
+    #alerts li { border: 0; padding: 2px 0; }
+    #alerts .alert-note { margin: 8px 0 0; font-size: 0.85rem; }
 
     /* Radar */
     #map {
@@ -160,6 +167,11 @@
   <!-- Pantalla del clima -->
   <section id="weather" hidden>
     <p id="placeName"></p>
+    <section id="alerts" role="alert" hidden>
+      <h2 data-i18n="alertTitle"></h2>
+      <ul id="alertList"></ul>
+      <p class="alert-note" data-i18n="alertNote"></p>
+    </section>
     <div class="now">
       <span id="icon" aria-hidden="true"></span>
       <span id="temp"></span>
@@ -232,6 +244,13 @@ const I18N = {
     installApp: '⬇ Instalar app',
     installHelp: 'Para instalarla, abre el menú del navegador y toca «Instalar app» o «Añadir a pantalla de inicio».',
     installIos: 'Para instalarla en iPhone o iPad, toca Compartir y luego «Añadir a pantalla de inicio».',
+    alertTitle: '⚠️ Alertas de clima fuerte',
+    alertNote: 'Avisos según el pronóstico de Open-Meteo. No sustituyen las alertas oficiales de tu zona.',
+    alertThunderstorm: 'Tormenta', alertHail: 'Tormenta con granizo',
+    alertWind: 'Ráfagas fuertes de viento', alertRain: 'Lluvia muy fuerte',
+    alertSnow: 'Nevada fuerte', alertFreezingRain: 'Lluvia helada',
+    alertHeat: 'Calor extremo', alertCold: 'Frío extremo',
+    alertFog: 'Niebla densa', alertUv: 'UV muy alto',
     yearAgo: 'Hace un año', noYearAgo: 'Sin dato de hace un año',
     forecast: 'Hoy y próximos 7 días', today: 'Hoy', loading: 'Cargando…',
     offline: 'Sin conexión a internet.',
@@ -272,6 +291,13 @@ const I18N = {
     installApp: '⬇ Install app',
     installHelp: 'To install it, open the browser menu and tap “Install app” or “Add to Home screen”.',
     installIos: 'To install it on iPhone or iPad, tap Share, then “Add to Home Screen”.',
+    alertTitle: '⚠️ Severe weather alerts',
+    alertNote: 'Alerts based on the Open-Meteo forecast. They do not replace official local warnings.',
+    alertThunderstorm: 'Thunderstorm', alertHail: 'Thunderstorm with hail',
+    alertWind: 'Strong wind gusts', alertRain: 'Very heavy rain',
+    alertSnow: 'Heavy snow', alertFreezingRain: 'Freezing rain',
+    alertHeat: 'Extreme heat', alertCold: 'Extreme cold',
+    alertFog: 'Dense fog', alertUv: 'Very high UV',
     yearAgo: 'One year ago', noYearAgo: 'No data from one year ago',
     forecast: 'Today and next 7 days', today: 'Today', loading: 'Loading…',
     offline: 'No internet connection.',
@@ -312,6 +338,13 @@ const I18N = {
     installApp: '⬇ App installieren',
     installHelp: 'Zum Installieren öffne das Browsermenü und tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
     installIos: 'Zum Installieren auf iPhone oder iPad tippe auf Teilen und dann auf „Zum Home-Bildschirm“.',
+    alertTitle: '⚠️ Warnungen vor starkem Wetter',
+    alertNote: 'Hinweise nach der Open-Meteo-Prognose. Sie ersetzen keine amtlichen Warnungen für deine Region.',
+    alertThunderstorm: 'Gewitter', alertHail: 'Gewitter mit Hagel',
+    alertWind: 'Starke Windböen', alertRain: 'Sehr starker Regen',
+    alertSnow: 'Starker Schneefall', alertFreezingRain: 'Gefrierender Regen',
+    alertHeat: 'Extreme Hitze', alertCold: 'Extreme Kälte',
+    alertFog: 'Dichter Nebel', alertUv: 'Sehr hoher UV-Index',
     yearAgo: 'Vor einem Jahr', noYearAgo: 'Keine Daten von vor einem Jahr',
     forecast: 'Heute und nächste 7 Tage', today: 'Heute', loading: 'Wird geladen…',
     offline: 'Keine Internetverbindung.',
@@ -352,6 +385,13 @@ const I18N = {
     installApp: '⬇ Installa app',
     installHelp: 'Per installarla, apri il menu del browser e tocca «Installa app» o «Aggiungi a schermata Home».',
     installIos: 'Per installarla su iPhone o iPad, tocca Condividi e poi «Aggiungi alla schermata Home».',
+    alertTitle: '⚠️ Allerte meteo forti',
+    alertNote: 'Avvisi secondo le previsioni Open-Meteo. Non sostituiscono le allerte ufficiali della tua zona.',
+    alertThunderstorm: 'Temporale', alertHail: 'Temporale con grandine',
+    alertWind: 'Raffiche di vento forti', alertRain: 'Pioggia molto forte',
+    alertSnow: 'Nevicata forte', alertFreezingRain: 'Pioggia gelata',
+    alertHeat: 'Caldo estremo', alertCold: 'Freddo estremo',
+    alertFog: 'Nebbia densa', alertUv: 'UV molto alto',
     yearAgo: 'Un anno fa', noYearAgo: 'Nessun dato di un anno fa',
     forecast: 'Oggi e prossimi 7 giorni', today: 'Oggi', loading: 'Caricamento…',
     offline: 'Nessuna connessione a internet.',
@@ -392,6 +432,13 @@ const I18N = {
     installApp: '⬇ Instalar app',
     installHelp: 'Para instalar, abra o menu do navegador e toque em “Instalar app” ou “Adicionar à tela inicial”.',
     installIos: 'Para instalar no iPhone ou iPad, toque em Compartilhar e depois em “Adicionar à Tela de Início”.',
+    alertTitle: '⚠️ Alertas de clima forte',
+    alertNote: 'Avisos segundo a previsão do Open-Meteo. Não substituem os alertas oficiais da sua região.',
+    alertThunderstorm: 'Tempestade', alertHail: 'Tempestade com granizo',
+    alertWind: 'Rajadas fortes de vento', alertRain: 'Chuva muito forte',
+    alertSnow: 'Neve forte', alertFreezingRain: 'Chuva congelante',
+    alertHeat: 'Calor extremo', alertCold: 'Frio extremo',
+    alertFog: 'Neblina densa', alertUv: 'UV muito alto',
     yearAgo: 'Há um ano', noYearAgo: 'Sem dado de há um ano',
     forecast: 'Hoje e próximos 7 dias', today: 'Hoje', loading: 'Carregando…',
     offline: 'Sem conexão com a internet.',
@@ -682,7 +729,7 @@ async function loadWeather(place) {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat +
       '&longitude=' + place.lon +
       '&current=temperature_2m,relative_humidity_2m,weather_code,is_day,uv_index,wind_speed_10m' +
-      '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,is_day,uv_index,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,is_day,uv_index,wind_speed_10m,wind_gusts_10m,snowfall,visibility' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_speed_10m_max' +
       // 9 días de datos por hora: hoy + 7 días, y la medianoche final para cerrar la noche
       '&forecast_days=9&timezone=auto';
@@ -712,7 +759,10 @@ async function loadWeather(place) {
       precip: w.hourly.precipitation ? w.hourly.precipitation[i] : null,
       isDay: w.hourly.is_day ? w.hourly.is_day[i] : 1,
       uv: w.hourly.uv_index ? w.hourly.uv_index[i] : null,
-      wind: w.hourly.wind_speed_10m ? w.hourly.wind_speed_10m[i] : null
+      wind: w.hourly.wind_speed_10m ? w.hourly.wind_speed_10m[i] : null,
+      gust: w.hourly.wind_gusts_10m ? w.hourly.wind_gusts_10m[i] : null,
+      snow: w.hourly.snowfall ? w.hourly.snowfall[i] : null,
+      visibility: w.hourly.visibility ? w.hourly.visibility[i] : null
     })),
     // Hoy + próximos 7 días
     daily: w.daily.time.slice(0, 8).map((date, i) => ({
@@ -747,6 +797,75 @@ function handleFail() {
   }
 }
 
+
+/* ---------- Alertas de clima fuerte (próximas 48 horas) ---------- */
+function weatherAlerts() {
+  if (!current || !current.hourly || !current.now || !current.now.time) return [];
+  if (current.savedAt && Date.now() - current.savedAt > 2 * 60 * 60 * 1000) return [];
+  const start = current.now.time.slice(0, 13);
+  const rows = current.hourly.filter(h => h.time.slice(0, 13) >= start).slice(0, 49);
+  const found = new Map();
+  const add = (key, time, value, severe, format) => {
+    const old = found.get(key);
+    if (!old) { found.set(key, { key, time, value, severe, format }); return; }
+    old.severe = old.severe || severe;
+    const better = key === 'alertCold' || key === 'alertFog' ? value < old.value : value > old.value;
+    if (better) old.value = value;
+  };
+  rows.forEach((h, i) => {
+    const gust = h.gust !== null && h.gust !== undefined ? h.gust : h.wind;
+    if (h.code === 96 || h.code === 99) add('alertHail', h.time, 1, true, () => '');
+    else if (h.code === 95) add('alertThunderstorm', h.time, 1, false, () => '');
+    if (h.code === 66 || h.code === 67) add('alertFreezingRain', h.time, 1, true, () => '');
+    if (gust !== null && gust !== undefined && gust >= 70)
+      add('alertWind', h.time, gust, gust >= 90, v => fmtWind(v).replace('💨 ', ''));
+    if (h.precip !== null && h.precip !== undefined && h.precip >= 10)
+      add('alertRain', h.time, h.precip, h.precip >= 20, v => Math.round(v) + ' mm/h');
+    if (h.snow !== null && h.snow !== undefined && h.snow >= 3)
+      add('alertSnow', h.time, h.snow, h.snow >= 5, v => (Math.round(v * 10) / 10) + ' cm/h');
+    if (h.temp !== null && h.temp !== undefined && h.temp >= 38)
+      add('alertHeat', h.time, h.temp, h.temp >= 42, v => fmtTemp(v));
+    if (h.temp !== null && h.temp !== undefined && h.temp <= -15)
+      add('alertCold', h.time, h.temp, h.temp <= -25, v => fmtTemp(v));
+    if ((h.code === 45 || h.code === 48) && h.visibility !== null &&
+        h.visibility !== undefined && h.visibility < 200)
+      add('alertFog', h.time, h.visibility, h.visibility < 50, v => Math.round(v) + ' m');
+    if (h.uv !== null && h.uv !== undefined && h.uv >= 8)
+      add('alertUv', h.time, h.uv, h.uv >= 11, v => 'UV ' + Math.round(v));
+    const dayRows = rows.slice(i, i + 24);
+    const rain24 = dayRows.reduce((sum, r) => sum + (r.precip || 0), 0);
+    if (rain24 >= 40) add('alertRain', h.time, rain24, rain24 >= 70, v => Math.round(v) + ' mm/24 h');
+    const snow24 = dayRows.reduce((sum, r) => sum + (r.snow || 0), 0);
+    if (snow24 >= 15) add('alertSnow', h.time, snow24, snow24 >= 25, v => Math.round(v) + ' cm/24 h');
+  });
+  if (found.has('alertHail')) found.delete('alertThunderstorm');
+  return [...found.values()]
+    .sort((a, b) => Number(b.severe) - Number(a.severe) || a.time.localeCompare(b.time))
+    .slice(0, 3);
+}
+
+function fmtAlertTime(time) {
+  const p = time.slice(0, 10).split('-').map(Number);
+  const date = new Date(p[0], p[1] - 1, p[2]);
+  const day = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short' }).format(date);
+  return day + ' · ' + time.slice(11, 16);
+}
+
+function renderAlerts() {
+  const box = $('alerts');
+  const list = $('alertList');
+  const alerts = weatherAlerts();
+  list.textContent = '';
+  alerts.forEach(a => {
+    const li = document.createElement('li');
+    const value = a.format(a.value);
+    li.textContent = (a.severe ? '🚨 ' : '⚠️ ') + t(a.key) +
+      (value ? ' · ' + value : '') + ' · ' + fmtAlertTime(a.time);
+    list.appendChild(li);
+  });
+  box.hidden = !alerts.length;
+}
+
 /* ---------- Dibujo de la pantalla ---------- */
 function render() {
   const box = $('weather');
@@ -754,6 +873,7 @@ function render() {
   box.hidden = false;
 
   $('placeName').textContent = current.place.isGeo ? t('myLocation') : current.place.name;
+  renderAlerts();
   const info = describe(current.now.code, current.now.isDay);
   $('icon').textContent = info.icon;
   $('temp').textContent = fmtTemp(current.now.temp).replace('°', '°' + unit);

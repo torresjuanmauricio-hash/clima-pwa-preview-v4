@@ -1,5 +1,5 @@
-// Vista previa v4.1: botón de instalación.
-const CACHE = 'clima-preview-v4-4';
+// Vista previa v4.1: botón de instalación y alertas.
+const CACHE = 'clima-preview-v4-5';
 
 // Archivos de la app que se guardan en el dispositivo
 const FILES = [
