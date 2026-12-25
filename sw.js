@@ -1,5 +1,5 @@
 // Versión 4: al subir el número, los teléfonos descargan los archivos nuevos.
-const CACHE = 'clima-preview-v4-2';
+const CACHE = 'clima-preview-v4-3';
 
 // Archivos de la app que se guardan en el dispositivo
 const FILES = [

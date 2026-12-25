@@ -96,7 +96,7 @@
     .period-icon { font-size: 1.7rem; line-height: 1.25; }
     .period-desc { font-size: 0.78rem; color: var(--muted); min-height: 2em; overflow-wrap: anywhere; }
     .period-temp { font-weight: 700; white-space: nowrap; }
-    .period-extra { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+    .period-extra { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
     .version { font-weight: 600; }
 
     /* Radar */
@@ -747,7 +747,7 @@ function render() {
     uvWindBox.hidden = true;
     uvWindBox.textContent = '';
   } else {
-    uvWindBox.textContent = fmtUv(current.now.uv, true) + ' · ' +
+    uvWindBox.textContent = fmtUv(current.now.uv, true) + ' · 💨 ' +
       t('wind') + ' ' + fmtWind(current.now.wind).replace('💨 ', '');
     uvWindBox.hidden = false;
   }
@@ -806,7 +806,7 @@ function render() {
     const sub2 = document.createElement('div');
     sub2.className = 'sub';
     sub2.textContent = fmtUv(d.uvMax, false) + ' ' + t('max') + ' · ' +
-      t('wind') + ' ' + fmtWind(d.windMax).replace('💨 ', '') + ' ' + t('max');
+      fmtWind(d.windMax) + ' ' + t('max');
     left.append(day, sub, sub2);
 
     const ico = document.createElement('div');
