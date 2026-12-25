@@ -96,6 +96,7 @@
     .period-icon { font-size: 1.7rem; line-height: 1.25; }
     .period-desc { font-size: 0.78rem; color: var(--muted); min-height: 2em; overflow-wrap: anywhere; }
     .period-temp { font-weight: 700; white-space: nowrap; }
+    .period-extra { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
     .version { font-weight: 600; }
 
     /* Radar */
@@ -162,6 +163,7 @@
     </div>
     <p id="desc"></p>
     <p class="info" id="hum"></p>
+    <p class="info" id="uvWind" hidden></p>
     <p class="info" id="nextRain" hidden></p>
     <p class="info muted" id="past"></p>
 
@@ -238,7 +240,8 @@ const I18N = {
     start: 'Busca un lugar o usa tu ubicación.',
     language: 'Idioma', unit: 'Unidad',
     morning: 'Mañana', afternoon: 'Tarde', night: 'Noche',
-    precipitation: 'Precipitación', showDetails: 'Ver detalle', hideDetails: 'Ocultar detalle',
+    precipitation: 'Precipitación', wind: 'Viento',
+    uvLow: 'bajo', uvModerate: 'moderado', uvHigh: 'alto', uvVeryHigh: 'muy alto', uvExtreme: 'extremo', showDetails: 'Ver detalle', hideDetails: 'Ocultar detalle',
     rainNext2Low: 'Precipitación poco probable en las próximas 2 horas',
     rainNext2Possible: 'Precipitación posible en las próximas 2 horas',
     rainNext2Likely: 'Precipitación probable en las próximas 2 horas',
@@ -274,7 +277,8 @@ const I18N = {
     start: 'Search for a place or use your location.',
     language: 'Language', unit: 'Unit',
     morning: 'Morning', afternoon: 'Afternoon', night: 'Night',
-    precipitation: 'Precipitation', showDetails: 'Show details', hideDetails: 'Hide details',
+    precipitation: 'Precipitation', wind: 'Wind',
+    uvLow: 'low', uvModerate: 'moderate', uvHigh: 'high', uvVeryHigh: 'very high', uvExtreme: 'extreme', showDetails: 'Show details', hideDetails: 'Hide details',
     rainNext2Low: 'Precipitation unlikely in the next 2 hours',
     rainNext2Possible: 'Precipitation possible in the next 2 hours',
     rainNext2Likely: 'Precipitation likely in the next 2 hours',
@@ -310,7 +314,8 @@ const I18N = {
     start: 'Suche einen Ort oder nutze deinen Standort.',
     language: 'Sprache', unit: 'Einheit',
     morning: 'Morgen', afternoon: 'Nachmittag', night: 'Nacht',
-    precipitation: 'Niederschlag', showDetails: 'Details anzeigen', hideDetails: 'Details ausblenden',
+    precipitation: 'Niederschlag', wind: 'Wind',
+    uvLow: 'niedrig', uvModerate: 'mäßig', uvHigh: 'hoch', uvVeryHigh: 'sehr hoch', uvExtreme: 'extrem', showDetails: 'Details anzeigen', hideDetails: 'Details ausblenden',
     rainNext2Low: 'Niederschlag in den nächsten 2 Stunden unwahrscheinlich',
     rainNext2Possible: 'Niederschlag in den nächsten 2 Stunden möglich',
     rainNext2Likely: 'Niederschlag in den nächsten 2 Stunden wahrscheinlich',
@@ -346,7 +351,8 @@ const I18N = {
     start: 'Cerca un luogo o usa la tua posizione.',
     language: 'Lingua', unit: 'Unità',
     morning: 'Mattina', afternoon: 'Pomeriggio', night: 'Notte',
-    precipitation: 'Precipitazioni', showDetails: 'Mostra dettagli', hideDetails: 'Nascondi dettagli',
+    precipitation: 'Precipitazioni', wind: 'Vento',
+    uvLow: 'basso', uvModerate: 'moderato', uvHigh: 'alto', uvVeryHigh: 'molto alto', uvExtreme: 'estremo', showDetails: 'Mostra dettagli', hideDetails: 'Nascondi dettagli',
     rainNext2Low: 'Precipitazioni poco probabili nelle prossime 2 ore',
     rainNext2Possible: 'Precipitazioni possibili nelle prossime 2 ore',
     rainNext2Likely: 'Precipitazioni probabili nelle prossime 2 ore',
@@ -382,7 +388,8 @@ const I18N = {
     start: 'Busque um local ou use sua localização.',
     language: 'Idioma', unit: 'Unidade',
     morning: 'Manhã', afternoon: 'Tarde', night: 'Noite',
-    precipitation: 'Precipitação', showDetails: 'Ver detalhes', hideDetails: 'Ocultar detalhes',
+    precipitation: 'Precipitação', wind: 'Vento',
+    uvLow: 'baixo', uvModerate: 'moderado', uvHigh: 'alto', uvVeryHigh: 'muito alto', uvExtreme: 'extremo', showDetails: 'Ver detalhes', hideDetails: 'Ocultar detalhes',
     rainNext2Low: 'Precipitação pouco provável nas próximas 2 horas',
     rainNext2Possible: 'Precipitação possível nas próximas 2 horas',
     rainNext2Likely: 'Precipitação provável nas próximas 2 horas',
@@ -542,6 +549,25 @@ function maxOrNull(values) {
 function fmtProb(prob) {
   return prob === null || prob === undefined ? '💧 –' : '💧 ' + Math.round(prob) + ' %';
 }
+function uvCategory(uv) {
+  if (uv <= 2) return t('uvLow');
+  if (uv <= 5) return t('uvModerate');
+  if (uv <= 7) return t('uvHigh');
+  if (uv <= 10) return t('uvVeryHigh');
+  return t('uvExtreme');
+}
+function fmtUv(uv, withCategory) {
+  if (uv === null || uv === undefined) return '☀️ UV –';
+  const v = Math.round(uv);
+  return '☀️ UV ' + v + (withCategory ? ' · ' + uvCategory(v) : '');
+}
+function fmtWind(kmh) {
+  if (kmh === null || kmh === undefined) return '💨 –';
+  // Con °F se usa mph; con °C, km/h
+  return unit === 'F'
+    ? '💨 ' + Math.round(kmh * 0.621371) + ' mph'
+    : '💨 ' + Math.round(kmh) + ' km/h';
+}
 // Resume un periodo con los datos por hora guardados
 function periodSummary(dateStr, period) {
   const hourly = (current && current.hourly) || [];
@@ -570,7 +596,9 @@ function periodSummary(dateStr, period) {
     isDay: dayVotes * 2 >= inside.length ? 1 : 0,
     min: Math.min(...inside.map(h => h.temp)),
     max: Math.max(...inside.map(h => h.temp)),
-    prob: maxOrNull(probHours.map(h => h.prob))
+    prob: maxOrNull(probHours.map(h => h.prob)),
+    uvMax: maxOrNull(inside.map(h => h.uv)),
+    windMax: maxOrNull(inside.map(h => h.wind))
   };
 }
 // Probabilidad máxima en las próximas 2 horas desde la hora actual del lugar
@@ -633,9 +661,9 @@ async function loadWeather(place) {
   try {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + place.lat +
       '&longitude=' + place.lon +
-      '&current=temperature_2m,relative_humidity_2m,weather_code,is_day' +
-      '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,is_day' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum' +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,is_day,uv_index,wind_speed_10m' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,is_day,uv_index,wind_speed_10m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_speed_10m_max' +
       // 9 días de datos por hora: hoy + 7 días, y la medianoche final para cerrar la noche
       '&forecast_days=9&timezone=auto';
     w = await fetchJson(url);
@@ -652,7 +680,9 @@ async function loadWeather(place) {
       hum: w.current.relative_humidity_2m,
       code: w.current.weather_code,
       isDay: w.current.is_day,
-      time: w.current.time
+      time: w.current.time,
+      uv: w.current.uv_index !== undefined ? w.current.uv_index : null,
+      wind: w.current.wind_speed_10m !== undefined ? w.current.wind_speed_10m : null
     },
     hourly: (w.hourly ? w.hourly.time : []).map((time, i) => ({
       time,
@@ -660,7 +690,9 @@ async function loadWeather(place) {
       code: w.hourly.weather_code[i],
       prob: w.hourly.precipitation_probability ? w.hourly.precipitation_probability[i] : null,
       precip: w.hourly.precipitation ? w.hourly.precipitation[i] : null,
-      isDay: w.hourly.is_day ? w.hourly.is_day[i] : 1
+      isDay: w.hourly.is_day ? w.hourly.is_day[i] : 1,
+      uv: w.hourly.uv_index ? w.hourly.uv_index[i] : null,
+      wind: w.hourly.wind_speed_10m ? w.hourly.wind_speed_10m[i] : null
     })),
     // Hoy + próximos 7 días
     daily: w.daily.time.slice(0, 8).map((date, i) => ({
@@ -669,7 +701,9 @@ async function loadWeather(place) {
       max: w.daily.temperature_2m_max[i],
       min: w.daily.temperature_2m_min[i],
       prob: w.daily.precipitation_probability_max ? w.daily.precipitation_probability_max[i] : null,
-      precip: w.daily.precipitation_sum ? w.daily.precipitation_sum[i] : null
+      precip: w.daily.precipitation_sum ? w.daily.precipitation_sum[i] : null,
+      uvMax: w.daily.uv_index_max ? w.daily.uv_index_max[i] : null,
+      windMax: w.daily.wind_speed_10m_max ? w.daily.wind_speed_10m_max[i] : null
     })),
     past
   };
@@ -705,6 +739,18 @@ function render() {
   $('temp').textContent = fmtTemp(current.now.temp).replace('°', '°' + unit);
   $('desc').textContent = info.text;
   $('hum').textContent = t('humidity') + ': ' + current.now.hum + '%';
+
+  // Índice UV y viento actuales
+  const uvWindBox = $('uvWind');
+  if ((current.now.uv === null || current.now.uv === undefined) &&
+      (current.now.wind === null || current.now.wind === undefined)) {
+    uvWindBox.hidden = true;
+    uvWindBox.textContent = '';
+  } else {
+    uvWindBox.textContent = fmtUv(current.now.uv, true) + ' · ' +
+      t('wind') + ' ' + fmtWind(current.now.wind).replace('💨 ', '');
+    uvWindBox.hidden = false;
+  }
 
   // Precipitación en las próximas 2 horas
   const rainProb = nextRainProb();
@@ -757,7 +803,11 @@ function render() {
     const sub = document.createElement('div');
     sub.className = 'sub';
     sub.textContent = dateFmt.format(date) + ' · ' + di.text;
-    left.append(day, sub);
+    const sub2 = document.createElement('div');
+    sub2.className = 'sub';
+    sub2.textContent = fmtUv(d.uvMax, false) + ' ' + t('max') + ' · ' +
+      t('wind') + ' ' + fmtWind(d.windMax).replace('💨 ', '') + ' ' + t('max');
+    left.append(day, sub, sub2);
 
     const ico = document.createElement('div');
     ico.className = 'ico';
@@ -816,7 +866,13 @@ function render() {
         const prob = document.createElement('div');
         prob.className = 'precip';
         prob.textContent = fmtProb(sum.prob);
-        card.append(icon, desc, temp, prob);
+        const uv = document.createElement('div');
+        uv.className = 'period-extra';
+        uv.textContent = fmtUv(sum.uvMax, false) + ' ' + t('max');
+        const wind = document.createElement('div');
+        wind.className = 'period-extra';
+        wind.textContent = fmtWind(sum.windMax) + ' ' + t('max');
+        card.append(icon, desc, temp, prob, uv, wind);
       } else {
         const desc = document.createElement('div');
         desc.className = 'period-desc';
