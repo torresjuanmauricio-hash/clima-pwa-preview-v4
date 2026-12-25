@@ -1,5 +1,5 @@
-// Versión 4: al subir el número, los teléfonos descargan los archivos nuevos.
-const CACHE = 'clima-preview-v4-3';
+// Vista previa v4.1: botón de instalación.
+const CACHE = 'clima-preview-v4-4';
 
 // Archivos de la app que se guardan en el dispositivo
 const FILES = [

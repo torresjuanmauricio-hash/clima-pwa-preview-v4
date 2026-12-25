@@ -58,7 +58,8 @@
       border: 0; border-radius: 10px;
     }
     .btn:disabled { opacity: .45; }
-    #geoBtn, #radarBtn { width: 100%; margin-top: 8px; }
+    #geoBtn, #radarBtn, #installBtn { width: 100%; margin-top: 8px; }
+    #installBtn { color: var(--accent); background: var(--card); border: 2px solid var(--accent); }
     .msg { margin: 12px 0 0; padding: 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
     .msg.warn { background: var(--warn-bg); color: var(--warn-text); border: 2px solid var(--accent); }
     #weather { margin-top: 16px; background: var(--card); border: 2px solid var(--accent); border-radius: 16px; padding: 16px; }
@@ -150,6 +151,8 @@
     <button class="btn" type="submit" data-i18n="search"></button>
   </form>
   <button class="btn" id="geoBtn" type="button" data-i18n="useLocation"></button>
+  <button class="btn" id="installBtn" type="button" data-i18n="installApp" hidden></button>
+  <p id="installHelp" class="msg" role="status" hidden></p>
 
   <!-- Mensajes -->
   <p id="status" class="msg" role="status" hidden></p>
@@ -214,7 +217,7 @@
       <span data-i18n="mapCredit"></span>
       <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     </p>
-    <p class="version">Clima v4</p>
+    <p class="version">Clima v4.1</p>
   </footer>
 </main>
 
@@ -226,6 +229,9 @@ const I18N = {
   es: {
     title: 'Clima', placeholder: 'Ciudad o lugar', search: 'Buscar',
     useLocation: 'Usar mi ubicación', humidity: 'Humedad',
+    installApp: '⬇ Instalar app',
+    installHelp: 'Para instalarla, abre el menú del navegador y toca «Instalar app» o «Añadir a pantalla de inicio».',
+    installIos: 'Para instalarla en iPhone o iPad, toca Compartir y luego «Añadir a pantalla de inicio».',
     yearAgo: 'Hace un año', noYearAgo: 'Sin dato de hace un año',
     forecast: 'Hoy y próximos 7 días', today: 'Hoy', loading: 'Cargando…',
     offline: 'Sin conexión a internet.',
@@ -263,6 +269,9 @@ const I18N = {
   en: {
     title: 'Weather', placeholder: 'City or place', search: 'Search',
     useLocation: 'Use my location', humidity: 'Humidity',
+    installApp: '⬇ Install app',
+    installHelp: 'To install it, open the browser menu and tap “Install app” or “Add to Home screen”.',
+    installIos: 'To install it on iPhone or iPad, tap Share, then “Add to Home Screen”.',
     yearAgo: 'One year ago', noYearAgo: 'No data from one year ago',
     forecast: 'Today and next 7 days', today: 'Today', loading: 'Loading…',
     offline: 'No internet connection.',
@@ -300,6 +309,9 @@ const I18N = {
   de: {
     title: 'Wetter', placeholder: 'Stadt oder Ort', search: 'Suchen',
     useLocation: 'Meinen Standort verwenden', humidity: 'Luftfeuchtigkeit',
+    installApp: '⬇ App installieren',
+    installHelp: 'Zum Installieren öffne das Browsermenü und tippe auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+    installIos: 'Zum Installieren auf iPhone oder iPad tippe auf Teilen und dann auf „Zum Home-Bildschirm“.',
     yearAgo: 'Vor einem Jahr', noYearAgo: 'Keine Daten von vor einem Jahr',
     forecast: 'Heute und nächste 7 Tage', today: 'Heute', loading: 'Wird geladen…',
     offline: 'Keine Internetverbindung.',
@@ -337,6 +349,9 @@ const I18N = {
   it: {
     title: 'Meteo', placeholder: 'Città o luogo', search: 'Cerca',
     useLocation: 'Usa la mia posizione', humidity: 'Umidità',
+    installApp: '⬇ Installa app',
+    installHelp: 'Per installarla, apri il menu del browser e tocca «Installa app» o «Aggiungi a schermata Home».',
+    installIos: 'Per installarla su iPhone o iPad, tocca Condividi e poi «Aggiungi alla schermata Home».',
     yearAgo: 'Un anno fa', noYearAgo: 'Nessun dato di un anno fa',
     forecast: 'Oggi e prossimi 7 giorni', today: 'Oggi', loading: 'Caricamento…',
     offline: 'Nessuna connessione a internet.',
@@ -374,6 +389,9 @@ const I18N = {
   pt: {
     title: 'Clima', placeholder: 'Cidade ou local', search: 'Buscar',
     useLocation: 'Usar minha localização', humidity: 'Umidade',
+    installApp: '⬇ Instalar app',
+    installHelp: 'Para instalar, abra o menu do navegador e toque em “Instalar app” ou “Adicionar à tela inicial”.',
+    installIos: 'Para instalar no iPhone ou iPad, toque em Compartilhar e depois em “Adicionar à Tela de Início”.',
     yearAgo: 'Há um ano', noYearAgo: 'Sem dado de há um ano',
     forecast: 'Hoje e próximos 7 dias', today: 'Hoje', loading: 'Carregando…',
     offline: 'Sem conexão com a internet.',
@@ -477,6 +495,8 @@ function setLang(l) {
   renderStatus();
   render();
   updateRadarUi();
+  const ih = document.getElementById('installHelp');
+  if (ih && !ih.hidden && typeof isIos === 'function') ih.textContent = t(isIos() ? 'installIos' : 'installHelp');
 }
 
 function buildLangButtons() {
@@ -1182,9 +1202,54 @@ $('geoBtn').addEventListener('click', () => {
 $('unitC').addEventListener('click', () => { unit = 'C'; render(); });
 $('unitF').addEventListener('click', () => { unit = 'F'; render(); });
 
+
+/* ---------- Botón de instalación ---------- */
+let installPrompt = null;
+const isStandalone = () =>
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIos = () =>
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function updateInstallUi() {
+  const btn = $('installBtn');
+  btn.hidden = isStandalone();
+  if (btn.hidden) $('installHelp').hidden = true;
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  updateInstallUi();
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  $('installBtn').hidden = true;
+  $('installHelp').hidden = true;
+});
+
+$('installBtn').addEventListener('click', async () => {
+  if (installPrompt) {
+    const promptEvent = installPrompt;
+    installPrompt = null;
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') {
+      $('installBtn').hidden = true;
+      $('installHelp').hidden = true;
+    }
+    return;
+  }
+  const help = $('installHelp');
+  help.textContent = t(isIos() ? 'installIos' : 'installHelp');
+  help.hidden = false;
+});
+
 /* ---------- Inicio ---------- */
 buildLangButtons();
 setLang(detectLang());
+updateInstallUi();
 updateZoomButtons();
 
 const savedPlace = readJson('wx_place');
